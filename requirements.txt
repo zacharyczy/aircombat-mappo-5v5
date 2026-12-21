@@ -1,0 +1,8 @@
+# Direct dependencies as tested on Windows x64 with CPython 3.13.12
+torch==2.15.0
+numpy==2.5.2
+scipy==1.18.1
+gymnasium==1.4.0
+geographiclib==2.0
+pillow==12.3.0
+matplotlib==3.11.1

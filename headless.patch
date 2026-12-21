@@ -1,0 +1,122 @@
+diff --git a/envs/env_base.py b/envs/env_base.py
+index 2d42c44..a49136f 100644
+--- a/envs/env_base.py
++++ b/envs/env_base.py
+@@ -4,10 +4,13 @@ import os
+ import random
+ import numpy as np
+ from pathlib import Path
+-from ray.rllib.env.multi_agent_env import MultiAgentEnv
++try:
++    from ray.rllib.env.multi_agent_env import MultiAgentEnv
++except ModuleNotFoundError as exc:
++    if exc.name != 'ray':
++        raise
++    MultiAgentEnv = object  # plain Python adapter without RLlib
+ from math import sin, cos, acos, pi, hypot, radians, exp, sqrt
+-from warsim.scenplotter.scenario_plotter import PlotConfig, ColorRGBA, StatusMessage, TopLeftMessage, \
+-    Airplane, PolyLine, Drawable, Waypoint, Missile, ScenarioPlotter
+ from warsim.simulator.cmano_simulator import Position, CmanoSimulator, UnitDestroyedEvent
+ from warsim.simulator.ac1 import Rafale
+ from warsim.simulator.ac2 import RafaleLong
+@@ -15,15 +18,6 @@ from utils.geodesics import geodetic_direct
+ from utils.map_limits import MapLimits
+ from utils.angles import sum_angles
+ 
+-colors = {
+-    'red_outline': ColorRGBA(0.8, 0.2, 0.2, 1),
+-    'red_fill': ColorRGBA(0.8, 0.2, 0.2, 0.2),
+-    'blue_outline': ColorRGBA(0.3, 0.6, 0.9, 1),
+-    'blue_fill': ColorRGBA(0.3, 0.6, 0.9, 0.2),
+-    'waypoint_outline': ColorRGBA(0.8, 0.8, 0.2, 1),
+-    'waypoint_fill': ColorRGBA(0.8, 0.8, 0.2, 0.2)
+-}
+-
+ ACTION_DIM_AC1 = 4
+ ACTION_DIM_AC2 = 3
+ OBS_AC1 = 26
+@@ -52,6 +46,10 @@ class HHMARLBaseEnv(MultiAgentEnv):
+         self.hardcoded_opps_escaping = False
+         self.opps_escaping_time = 0
+ 
++        if getattr(self, "headless", False):
++            super().__init__()
++            return
++        _load_plotter()
+         # Plotting
+         self.plt_cfg = PlotConfig()
+         self.plt_cfg.units_scale = 20.0
+@@ -644,3 +642,18 @@ class HHMARLBaseEnv(MultiAgentEnv):
+                 )
+         self.plotter.to_png(str(out_file), objects)
+ 
++
++
++def _load_plotter():
++    global PlotConfig, ColorRGBA, StatusMessage, TopLeftMessage, Airplane, PolyLine
++    global Drawable, Waypoint, Missile, ScenarioPlotter, colors
++    from warsim.scenplotter.scenario_plotter import PlotConfig, ColorRGBA, StatusMessage, TopLeftMessage, \
++        Airplane, PolyLine, Drawable, Waypoint, Missile, ScenarioPlotter
++    colors = {
++        'red_outline': ColorRGBA(0.8, 0.2, 0.2, 1),
++        'red_fill': ColorRGBA(0.8, 0.2, 0.2, 0.2),
++        'blue_outline': ColorRGBA(0.3, 0.6, 0.9, 1),
++        'blue_fill': ColorRGBA(0.3, 0.6, 0.9, 0.2),
++        'waypoint_outline': ColorRGBA(0.8, 0.8, 0.2, 1),
++        'waypoint_fill': ColorRGBA(0.8, 0.8, 0.2, 0.2)
++    }
+diff --git a/envs/env_hetero.py b/envs/env_hetero.py
+index 75a3f3f..31a5097 100644
+--- a/envs/env_hetero.py
++++ b/envs/env_hetero.py
+@@ -2,6 +2,7 @@
+ Low-Level Environment for HHMARL 2D Aircombat.
+ """
+ import random
++import random as default_rng
+ import numpy as np
+ from gymnasium import spaces
+ from .env_base import HHMARLBaseEnv
+@@ -136,6 +137,7 @@ class LowLevelEnv(HHMARLBaseEnv):
+                     self.missile_wait[unit_id] = 5
+ 
+         def __opp_level3(unit, unit_id):
++            random = getattr(self, "opponent_rng", default_rng)
+             if self.steps % 60 == 0 and not self.hardcoded_opps_escaping:
+                 self.hardcoded_opps_escaping = bool(random.randint(0, 1))
+                 if self.hardcoded_opps_escaping:
+@@ -225,6 +227,7 @@ class LowLevelEnv(HHMARLBaseEnv):
+         return rewards
+     
+     def _escaping_opp(self, unit):
++        random = getattr(self, "opponent_rng", default_rng)
+         """
+         This ensures that the hardcoded opponents don't stuck in rotating around agents. 
+         So, opponents shortly escape in the diagonal direction.
+@@ -245,6 +248,7 @@ class LowLevelEnv(HHMARLBaseEnv):
+         return None, heading, speed, bool(random.randint(0,1)), False, np.clip(((heading-unit.heading)%360)*sign, -180, 180)
+ 
+     def _hardcoded_opp(self, opp_unit, opp_id):
++        random = getattr(self, "opponent_rng", default_rng)
+         """
+         Deterministic opponents to fight against agents. They have slight randomness in heading and speed. 
+         """
+diff --git a/warsim/simulator/rocket_unit.py b/warsim/simulator/rocket_unit.py
+index 620e9a1..ef6ea90 100644
+--- a/warsim/simulator/rocket_unit.py
++++ b/warsim/simulator/rocket_unit.py
+@@ -43,8 +43,12 @@ class Rocket(Unit):
+         
+         if self.friendly_check:
+             # check if friendly aircraft has been hit
+-            friendly_id = 1 if self.source.id == 2 else 2
+-            if sim.unit_exists(friendly_id):
++            # Test only live aircraft on the source team, excluding the source.
++            start, stop = ((1, sim.num_units + 1) if self.source.id <= sim.num_units
++                           else (sim.num_units + 1, sim.num_units + sim.num_opp_units + 1))
++            for friendly_id in range(start, stop):
++                if friendly_id == self.source.id or not sim.unit_exists(friendly_id):
++                    continue
+                 friendly_unit = sim.get_unit(friendly_id)
+                 if units_distance_km(self, friendly_unit) < 1:
+                     sim.remove_unit(self.id)

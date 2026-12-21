@@ -1,0 +1,10 @@
+* text=auto eol=lf
+# experiment.py binds resume files to the five exact original byte streams.
+experiment.py -text
+train.py -text
+combat.py -text
+mappo.py -text
+headless.patch -text
+*.pt binary
+*.png binary
+*.csv -text
