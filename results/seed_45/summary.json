@@ -1,0 +1,65 @@
+{
+  "config": {
+    "n": 5,
+    "steps": 500000,
+    "seed": 45,
+    "rollout": 512,
+    "eval_episodes": 20,
+    "horizon": 300,
+    "level": 3,
+    "obs_dim": 29,
+    "state_dim": 101,
+    "python": "3.13.12",
+    "torch": "2.15.0+cpu",
+    "device": "cpu",
+    "threads": 1,
+    "upstream": "d5a23f24bbb3797bb62780f6ac905f78aadbd3b5",
+    "mpe": "be7482db854492ba503af07412f3967cc515f3df",
+    "source_sha256": {
+      "experiment.py": "4e9c756e3052be3a678173f5cedeb490574ab5174e4df6c579efd162989b969f",
+      "train.py": "7691a9709b6f7339fd33af82b4194d5e0d8392161707a3e80db6770bbab6ef21",
+      "combat.py": "64bc312c811c376737e85339b6f4d60658b50ae27b8d90cc6005e29ce9f56b4c",
+      "mappo.py": "11115d6f46c8e7a56d7850aa4df5a5276ef9647a513d69a3fb80cfac06d14dd8",
+      "headless.patch": "486dabe48ccc1230b94b7ac18779c058776c69a648e0a144999e07f7a82bbe26"
+    },
+    "resumed_from_step": 100000
+  },
+  "before": {
+    "win": 1,
+    "draw": 0,
+    "loss": 7,
+    "timeout": 12,
+    "win_rate": 0.05,
+    "mean_return": -4.744665296827327,
+    "mean_steps": 245.6,
+    "seconds": 18.345349200069904
+  },
+  "after": {
+    "win": 1,
+    "draw": 0,
+    "loss": 1,
+    "timeout": 18,
+    "win_rate": 0.05,
+    "mean_return": -4.149795827636289,
+    "mean_steps": 292.85,
+    "seconds": 21.090063799987547
+  },
+  "valid_samples": [
+    282979,
+    259735,
+    301769,
+    287696,
+    273658
+  ],
+  "episodes": 2325,
+  "updates": 978,
+  "parameter_delta_l2": {
+    "actor": 3.2516469955444336,
+    "critic": 2.8862273693084717
+  },
+  "init_s": 9.996010900009423,
+  "sampling_s": 1800.9244600989623,
+  "optimization_s": 40.119257101323456,
+  "joint_steps_s": 217.26806173200953,
+  "total_s": 1891.8087002000539
+}

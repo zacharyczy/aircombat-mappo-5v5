@@ -2,7 +2,22 @@
 
 蓝方 5 个智能体共享 Actor，红方使用固定 L3 规则。实验用 [IDSIA/HHMARL 2D](https://github.com/IDSIA/hhmarl_2D/tree/d5a23f24bbb3797bb62780f6ac905f78aadbd3b5) 的低层仿真和自有 5v5 适配器，训练中保留原始团队得分。仓库只包含原始 MAPPO 基线。
 
-**当前版本**　训练种子 42、43、44、45 的 10 万步完整存档已提供。50 万步续训和独立评估正在进行。
+[完整实验记录](results/README.md) · [每个种子的评估数据](results/metrics.csv) · [分段训练数据](results/training_windows.csv) · [胜负和超时](results/outcomes.png) · [训练采样曲线](results/training.png)
+
+## 50 万步结果
+
+训练种子 42、43、44、45 各完成 50 万个联合环境步。每个模型使用相同的 200 个独立测试开局，比较预先指定的 10 万步和 50 万步权重。每个阶段四个种子合计 800 局。胜、负、平、超时都计入分母。
+
+| 步数 | 胜 / 负 / 平 / 超时 | 平均胜率 | 平均负率 | 超时率 | 平均团队回报 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 10 万 | 32 / 463 / 0 / 305 | 4.00% | 57.88% | 38.13% | −7.04 |
+| 50 万 | 21 / 136 / 0 / 643 | 2.63% | 17.00% | 80.38% | −6.00 |
+
+**结论**　同一批开局中，只有种子 43 的胜率上升。50 万步模型的平均回报提高、失败减少，超时比例明显上升。当前数据没有显示继续训练带来稳定的胜率提升。结果只覆盖固定 L3 对手。
+
+![5v5 原始 MAPPO 学习曲线](results/learning.png)
+
+曲线使用另一批固定的 100 个验证开局，初始化时及每约 5 万步测一次，虚线为四个种子的均值。验证与测试开局互不重叠，因此图中 50 万步的验证胜率 3.75% 和上表独立测试胜率 2.63% 会有差异。各组共 4,400 局验证和 1,600 局独立测试。详见[按实际步数汇总的结果](results/README.md)。
 
 ## 从 fork 启动
 
@@ -32,16 +47,24 @@ python -m unittest -v test_combat test_mappo
 python experiment.py --seed 42 --steps 2048 --out runs/smoke42
 ```
 
-从 10 万步继续到累计 50 万步，每约 1 万步保存一次轻量权重。改变训练种子时同时改存档路径。
+### 从训练好的模型继续
+
+`--steps` 表示目标总步数。下面两个命令任选一个。第一个示例从公开的 50 万步存档继续 1 万步，第二个从 10 万步存档复现后 40 万步。改变训练种子时同时改存档路径。每约 1 万步保存一次轻量权重，完整续训文件在任务达到目标步数后写入。
+
+```bash
+python experiment.py --seed 42 --resume results/seed_42/resume.pt --steps 510000 --interval 10000 --out runs/next42
+```
 
 ```bash
 python experiment.py --seed 42 --resume results/seed_42/resume_100000.pt --steps 500000 --interval 10000 --out runs/continued42
 ```
 
-只评估 10 万步策略，输出按局记录。训练进程与外部评估进程互相独立。
+### 只看模型效果
+
+无需重新训练。下面的命令用相同 100 个验证开局比较两个模型，输出按局记录。训练进程与外部评估进程互相独立。
 
 ```bash
-python evaluate.py --seed 42 --targets 100000 --splits validation --out runs/check42
+python evaluate.py --seed 42 --targets 100000 500000 --splits validation --out runs/check42
 ```
 
 ## 复现实验
@@ -61,6 +84,17 @@ python evaluate.py --seed 42 --folder runs/repro/seed_42 --out runs/repro/seed_4
 python evaluate.py --seed 42 --previous runs/first42 --folder runs/second42 --out runs/repro/seed_42 --wait 3600
 ```
 
+## 画图与校验
+
+```bash
+python plot.py --root results --out runs/figures
+python verify.py --seed 42
+```
+
+第一条命令读取完整实验的 CSV、配置和模型，核对每次更新、每局结果、开局配对及续训状态后画图。绘图脚本在找不到合适的中文字体时会使用英文。第二条命令用标准 MAPPO.act 接口重新执行种子 42 每组评估的第一局，去掉 `--seed 42` 即可校验四个种子。
+
+若按上面的步骤重跑了全部四个种子，可使用 `python summarize.py --root runs/repro` 生成自己的汇总表、学习曲线和 Markdown 报告。训练期间用 `python plot.py --root runs/repro --partial` 预览，只有四个种子均已完成的评估点才会出现。不要混用不同实验的输出目录。
+
 ## 如何接着开发
 
 - [combat.py](combat.py) 处理 5v5 出生、观测、奖励和结束条件。每个进程只运行一个模拟器。固定 L3 指固定决策规则，脚本仍有随机性，每个场景使用对应的独立随机流。
@@ -72,4 +106,3 @@ python evaluate.py --seed 42 --previous runs/first42 --folder runs/second42 --ou
 ## 来源
 
 环境和自带资源在上游仓库维护，子模块锁定提交 `d5a23f2`。本项目的 MAPPO 核心沿用[中期粒子项目的训练实现](https://github.com/zacharyczy/mpe2-simple-tag-tutorial/tree/be7482db854492ba503af07412f3967cc515f3df)，适配多分支离散动作和存活掩码。上游 MAPPO 许可见 [third_party/MAPPO_LICENSE](third_party/MAPPO_LICENSE)。
-

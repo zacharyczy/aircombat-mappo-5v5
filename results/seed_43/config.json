@@ -1,0 +1,25 @@
+{
+  "n": 5,
+  "steps": 500000,
+  "seed": 43,
+  "rollout": 512,
+  "eval_episodes": 20,
+  "horizon": 300,
+  "level": 3,
+  "obs_dim": 29,
+  "state_dim": 101,
+  "python": "3.13.12",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "threads": 1,
+  "upstream": "d5a23f24bbb3797bb62780f6ac905f78aadbd3b5",
+  "mpe": "be7482db854492ba503af07412f3967cc515f3df",
+  "source_sha256": {
+    "experiment.py": "4e9c756e3052be3a678173f5cedeb490574ab5174e4df6c579efd162989b969f",
+    "train.py": "7691a9709b6f7339fd33af82b4194d5e0d8392161707a3e80db6770bbab6ef21",
+    "combat.py": "64bc312c811c376737e85339b6f4d60658b50ae27b8d90cc6005e29ce9f56b4c",
+    "mappo.py": "11115d6f46c8e7a56d7850aa4df5a5276ef9647a513d69a3fb80cfac06d14dd8",
+    "headless.patch": "486dabe48ccc1230b94b7ac18779c058776c69a648e0a144999e07f7a82bbe26"
+  },
+  "resumed_from_step": 100000
+}
