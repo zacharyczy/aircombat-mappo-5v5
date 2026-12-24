@@ -10,6 +10,8 @@ def rows(key):
     with open(out/(key+'.csv'),encoding='utf-8-sig') as f:return list(csv.DictReader(f))
 stats,tests=rows('evaluations'),rows('endpoints')
 seeds=sorted({r['seed'] for r in tests})
+end=max(int(r['step']) for r in stats)//10000
+assert end in (1000,2000)
 ink='#162f49';grey='#506780';line='#d9e2ea'
 colors=['#225eb7','#00836d','#c65d26']
 tags=['base','short','learn']
@@ -20,7 +22,7 @@ def txt(x,y,s,size=12,col=ink,weight='normal',ha='left'):
     fig.text(x,y,s,ha=ha,va='center',fontsize=size,color=col,fontweight=weight)
 def rule(x,y,end,c=line):
     fig.add_artist(plt.Line2D([x,end],[y,y],color=c,lw=1,transform=fig.transFigure))
-txt(.048,.939,'5v5 空战   |   MAPPO 训练 2,000 万步',23,ink,'bold')
+txt(.048,.939,f'5v5 空战   |   MAPPO 训练 {end:,} 万步',23,ink,'bold')
 txt(.049,.881,'原版 L3 对手     /     模仿学习初始化     /     种子 '+'、'.join(seeds)+(' 的平均结果' if len(seeds)>1 else '')+'     /     胜率按全部对局计算，包含超时',13,grey)
 for j,(x,l,col) in enumerate(zip([.57,.69,.852],labels,colors)):
     fig.add_artist(plt.Line2D([x,x+.023],[.936,.936],marker='o',markersize=4,color=col,lw=2.5,transform=fig.transFigure))
@@ -38,11 +40,11 @@ for jj,mode in enumerate(('greedy','sample')):
         x=np.array(grid)/10000
         if len(seeds)>1:ax.fill_between(x,y.min(0),y.max(0),color=col,alpha=.09,lw=0)
         ax.plot(x,y.mean(0),lw=2.45,color=col,marker='o',markersize=4.9,clip_on=False)
-    ax.set_xlim(0,2000)
+    ax.set_xlim(0,end)
     ax.set_ylim(min(50,5*int(min(float(r['win_pct']) for r in stats)//5)),95)
     ax.set_yticks(np.arange(50,96,5))
-    ax.set_xticks(np.arange(0,2001,200))
-    ax.axvline(1000,color='#96aabd',zorder=0,ls=(0,(3,3)),lw=1.1)
+    ax.set_xticks(np.linspace(0,end,11))
+    ax.axvline(end/2,color='#96aabd',zorder=0,ls=(0,(3,3)),lw=1.1)
     ax.grid(axis='y',color=line,lw=.85)
     ax.set_axisbelow(True)
     ax.spines[['top','right','left']].set_visible(False)
@@ -51,7 +53,7 @@ for jj,mode in enumerate(('greedy','sample')):
     ax.set_xlabel('累计训练步数（万）',color=grey,labelpad=7)
     x0=left-.019
     cols=[x0+.201,x0+.285,x0+.369,x0+.435]
-    txt(x0,.294,'2,000 万步测试',13,ink,'bold')
+    txt(x0,.294,f'{end:,} 万步测试',13,ink,'bold')
     for x,title in zip(cols,['胜率','超时率','平均回报','AUC']):
         txt(x,.294,title,11.8,grey,'bold','right')
     rule(x0,.269,x0+.441)
