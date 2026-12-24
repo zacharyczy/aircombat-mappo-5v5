@@ -1,0 +1,29 @@
+{
+  "bc": {
+    "epochs": 24,
+    "selected": 24,
+    "examples": 4608209,
+    "steps": 1500000,
+    "sha": "c046051c983558bef2875c323dea85be7318153453e7de618bd4fe641f7e9132"
+  },
+  "selection": {
+    "J0": {
+      "best": 12058624,
+      "last": 20000000,
+      "score": 81.25
+    },
+    "J1": {
+      "best": 14155776,
+      "last": 20000000,
+      "score": 81.5
+    }
+  },
+  "sha256": {
+    "records.zip": "4deed638cd978ddd51bb38fab1d6d3c934ba9f34237ed78c0ec07258bc76234e",
+    "models/bc.pt": "c046051c983558bef2875c323dea85be7318153453e7de618bd4fe641f7e9132",
+    "models/J0_12058624.pt": "bd690d0c9eff22240327f2decd1055ad30a499072f2d19c869b175f249f43291",
+    "models/J0_20000000.pt": "db626e6f9c8fc587cbf2e05b2aed45d41776334c8256d79942e7b3a152fa5122",
+    "models/J1_14155776.pt": "6f375e416367bb4839958398ef27150a64414f185ed12126d99b595a132d3021",
+    "models/J1_20000000.pt": "2bcbf2b1ba35b179f703a74b8a2bd1aa7c4fa8c149864909ca0a40d5fd25d2b6"
+  }
+}

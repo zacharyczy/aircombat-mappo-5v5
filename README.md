@@ -1,6 +1,16 @@
-# 二维空战 5v5 · 原始 MAPPO
+# 二维空战 5v5 · MAPPO 与模仿学习
 
-蓝方 5 个智能体共享 Actor，红方使用固定 L3 规则。实验用 [IDSIA/HHMARL 2D](https://github.com/IDSIA/hhmarl_2D/tree/d5a23f24bbb3797bb62780f6ac905f78aadbd3b5) 的低层仿真和自有 5v5 适配器，训练中保留原始团队得分。仓库只包含原始 MAPPO 基线。
+## 行为克隆 + MAPPO
+
+在原版 L3 的 1,000 个独立开局中，J0 验证选出的模型取得 **87.2% 确定性胜率、83.0% 采样胜率**。J0、J1 各训练 2,000 万联合环境步，均从同一份 150 万步示范训练出的策略出发。两个配置共用一个训练种子。
+
+[实验说明与复现命令](results_bc5/README.md) · [反事实基线接入](results_bc5/README.md#counterfactual) · [模型文件](results_bc5/models/) · [学习曲线](results_bc5/curves.png) · [独立测试数据](results_bc5/test.csv)
+
+![5v5 共享 Actor 与集中式 Critic](results_bc5/actor.png)
+
+## 原始 MAPPO 基线
+
+蓝方 5 个智能体共享 Actor，红方使用固定 L3 规则。实验用 [IDSIA/HHMARL 2D](https://github.com/IDSIA/hhmarl_2D/tree/d5a23f24bbb3797bb62780f6ac905f78aadbd3b5) 的低层仿真和自有 5v5 适配器，训练中保留原始团队得分。下文保留早期原始奖励基线的记录，奖励和训练预算与上面的模仿实验不同。
 
 [完整实验记录](results/README.md) · [每个种子的评估数据](results/metrics.csv) · [分段训练数据](results/training_windows.csv) · [胜负和超时](results/outcomes.png) · [训练采样曲线](results/training.png)
 

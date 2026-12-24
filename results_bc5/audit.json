@@ -1,0 +1,34 @@
+{
+  "J0": {
+    "steps": 20000000,
+    "finished": 108995,
+    "episodes": {
+      "win": 83275,
+      "loss": 12579,
+      "timeout": 13013,
+      "draw": 128
+    },
+    "unfinished_steps": 610
+  },
+  "J1": {
+    "steps": 20000000,
+    "finished": 103762,
+    "episodes": {
+      "win": 76665,
+      "loss": 12543,
+      "timeout": 14402,
+      "draw": 152
+    },
+    "unfinished_steps": 331
+  },
+  "checked_eval_episodes": 45200,
+  "raw_replays": 33,
+  "bc": {
+    "epochs": 24,
+    "selected": 24,
+    "examples": 4608209,
+    "steps": 1500000,
+    "sha": "c046051c983558bef2875c323dea85be7318153453e7de618bd4fe641f7e9132"
+  },
+  "passed": true
+}
