@@ -4,7 +4,7 @@
 
 [最新训练代码与复现步骤](results_cf20/README.md) · [种子 42 的 2,000 万步对比图](results_cf20/seed42/summary.png) · [模型和统计表](results_cf20/seed42/)
 
-三组从同一份模仿策略出发，比较原始 J0、高频短期反事实和学习型反事实。运行入口为 cf20_train.py，算法实现见 ir_cf.py。
+三组从同一份模仿策略出发，比较原始 J0、高频短期反事实和学习型反事实。运行入口为 `acf20_train.py`，算法实现见 `air_cf.py`。
 
 ## 行为克隆 + MAPPO
 
